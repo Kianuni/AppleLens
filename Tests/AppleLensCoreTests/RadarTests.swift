@@ -373,4 +373,38 @@ final class RadarTests: XCTestCase {
         XCTAssertFalse(radar.isPCCActive, "XPC_ERROR_CONNECTION_INTERRUPTED re-init boilerplate must not trigger PCC active state")
         XCTAssertEqual(radar.overallState, .hybrid)
     }
+
+    @MainActor
+    func testIOS273ChinaQwenSiriExtensionCatalogAndRadarRecognition() throws {
+        let qwen = try XCTUnwrap(LLMEndpointCatalog.providers.first { $0.id == "qwen" })
+        XCTAssertTrue(qwen.domains.contains("prod-yabuli.qianwen.com"))
+        XCTAssertTrue(qwen.domains.contains("oauth2-open.qianwen.com"))
+
+        let mapper = DNSFakeIPMapper()
+        mapper.seedMapping(ip: "198.18.18.191", provider: qwen, domain: "prod-yabuli.qianwen.com")
+        let dnsMatch = mapper.match(
+            remoteIP: "198.18.18.191",
+            executableName: "assistantd",
+            bundleID: nil
+        )
+        XCTAssertEqual(dnsMatch?.provider.id, "qwen")
+        XCTAssertEqual(dnsMatch?.matchedDomain, "prod-yabuli.qianwen.com")
+
+        let radar = TriStateRadarCoordinator()
+        radar.setTargetIOSMode(true)
+        let qwenSiriEvent = UnifiedLogEvent(
+            processName: "assistantd",
+            processID: 312,
+            subsystem: "com.apple.siri",
+            message: "SiriExternalAI dispatching request to https://prod-yabuli.qianwen.com/v1/sessions/responses",
+            sourceDevice: "iPhone 18 Pro"
+        )
+        radar.ingestUnifiedLogEvent(qwenSiriEvent)
+
+        let qwenSession = try XCTUnwrap(radar.iosActiveSessions.first { $0.provider.id == "qwen" })
+        XCTAssertFalse(qwenSession.isSuspended)
+        XCTAssertEqual(qwenSession.statusZh, "Siri / 视觉智能 · 询问千问")
+        XCTAssertEqual(qwenSession.statusEn, "Siri / Visual Intelligence · Ask Qwen")
+        XCTAssertNil(radar.iosActiveSessions.first { $0.provider.id == "openai" }, "Qwen SiriExternalAI traffic must not be misattributed to ChatGPT")
+    }
 }

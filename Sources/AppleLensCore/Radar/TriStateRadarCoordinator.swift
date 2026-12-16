@@ -395,8 +395,12 @@ public final class TriStateRadarCoordinator {
                 let isVisualOrSiriSystem = lowerProc.contains("assistant")
                     || lowerProc.contains("siri")
                     || lowerProc.contains("visualintelligence")
+                    || lowerProc.contains("writingtools")
                     || lowerProc == "cameraoverlayangel"
-                if isVisualOrSiriSystem && (lowerMsg.contains("chatgpt") || lowerMsg.contains("api.openai.com") || lowerMsg.contains("montara") || lowerMsg.contains("siriexternalai")) {
+                if isVisualOrSiriSystem && (lowerMsg.contains("qianwen") || lowerMsg.contains("prod-yabuli.qianwen.com") || lowerMsg.contains("oauth2-open.qianwen.com")) {
+                    matchedProvider = LLMEndpointCatalog.providers.first(where: { $0.id == "qwen" })
+                    extensionStatusOverride = ("Siri / 视觉智能 · 询问千问", "Siri / Visual Intelligence · Ask Qwen")
+                } else if isVisualOrSiriSystem && (lowerMsg.contains("chatgpt") || lowerMsg.contains("api.openai.com") || lowerMsg.contains("montara") || lowerMsg.contains("siriexternalai")) {
                     matchedProvider = LLMEndpointCatalog.providers.first(where: { $0.id == "openai" })
                     extensionStatusOverride = ("Siri / 视觉智能 · 询问 ChatGPT", "Siri / Visual Intelligence · Ask ChatGPT")
                 } else {

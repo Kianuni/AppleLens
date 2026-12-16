@@ -113,7 +113,7 @@ public final class USBiPhoneLogBridge: Sendable {
         "grace", "writingtools", "imageplayground",
         // Third-party AI clients logging directly
         "claude", "chatgpt", "sora", "gemini", "deepseek",
-        "doubao", "nova", "kimi", "kimichat", "tongyi",
+        "doubao", "nova", "kimi", "kimichat", "tongyi", "qianwen",
         "qingyan", "grok", "grokapp", "perplexity"
     ]
 
@@ -131,6 +131,7 @@ public final class USBiPhoneLogBridge: Sendable {
         "ropes.apple.com", "ss-cleanup-proxy", "cleanup-proxy",
         "remoteinpaint", "photocleanup", "visualintelligence",
         "lens.google", "montara", "siriexternalai", "external-ai",
+        "qianwen.com", "prod-yabuli.qianwen.com",
         "thimble", "ohttp", "tgondeviceinference",
         "privatecloudcompute", "generativefunctions", "unifiedassetframework",
         "personal translator", "no cn region policy"
@@ -139,7 +140,7 @@ public final class USBiPhoneLogBridge: Sendable {
     private static let knownAIClientTokens: [String] = [
         "claude", "anthropic", "chatgpt", "openai", "sora", "gemini",
         "deepseek", "doubao", "com.bot.doubao", "larus.nova",
-        "kimichat", "moonshot", "tongyi", "qingyan", "grokapp", "perplexity",
+        "kimichat", "moonshot", "tongyi", "qianwen", "qingyan", "grokapp", "perplexity",
         "com.x.grok", "com.google.opa"
     ]
 

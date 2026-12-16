@@ -283,13 +283,16 @@ public enum LLMEndpointCatalog {
             domains: [
                 "dashscope.aliyuncs.com",
                 "dashscope-intl.aliyuncs.com",
-                "tongyi.aliyun.com"
+                "tongyi.aliyun.com",
+                "prod-yabuli.qianwen.com",
+                "oauth2-open.qianwen.com"
             ],
             knownClientBundleIDs: [
                 "com.aliyun.tongyi"
             ],
             knownIOSProcessNames: [
-                "Tongyi"
+                "Tongyi",
+                "Qianwen"
             ]
         ),
         LLMProviderSpec(
@@ -506,7 +509,7 @@ public enum LLMEndpointCatalog {
     private static let aiDiscoveryTokens: [String] = [
         "claude", "anthropic", "openai", "chatgpt", "sora", "gemini",
         "grok", "deepseek", "doubao", "kimi", "kimichat", "moonshot",
-        "tongyi", "qwen", "qingyan", "zhipu", "perplexity", "yuanbao",
+        "tongyi", "qwen", "qianwen", "qingyan", "zhipu", "perplexity", "yuanbao",
         "poe", "copilot", "coze", "minimax", "bailian"
     ]
 
