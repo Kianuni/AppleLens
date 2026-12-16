@@ -1,6 +1,6 @@
 cask "applelens" do
-  version "1.2.0"
-  sha256 "0f90cb71c554d130c6a4302b92ced9d401bbfaf9fa12b9f3fe3fbf7b26905134"
+  version "1.2.1"
+  sha256 "4302b3d0dea312354537de64a5444e7e99ed0ea39db444b2a12c9c0872ece1e8"
 
   url "https://github.com/Kianuni/AppleLens/releases/download/v#{version}/AppleLens-v#{version}-universal.dmg"
   name "AppleLens"

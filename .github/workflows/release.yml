@@ -30,9 +30,9 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
           else
-            VERSION="1.2.0"
+            VERSION="1.2.1"
           fi
-          BUILD_NUMBER="${BUILD_NUMBER:-3}"
+          BUILD_NUMBER="${BUILD_NUMBER:-4}"
           chmod +x scripts/build_app.sh scripts/package_release.sh scripts/install.sh
           VERSION="${VERSION}" BUILD_NUMBER="${BUILD_NUMBER}" ./scripts/package_release.sh
           echo "RELEASE_VERSION=${VERSION}" >> "${GITHUB_ENV}"

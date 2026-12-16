@@ -5,8 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
 
-VERSION="${VERSION:-1.2.0}"
-BUILD_NUMBER="${BUILD_NUMBER:-3}"
+VERSION="${VERSION:-1.2.1}"
+BUILD_NUMBER="${BUILD_NUMBER:-4}"
 export VERSION BUILD_NUMBER
 
 VERSION="${VERSION}" BUILD_NUMBER="${BUILD_NUMBER}" "${SCRIPT_DIR}/build_app.sh" --universal

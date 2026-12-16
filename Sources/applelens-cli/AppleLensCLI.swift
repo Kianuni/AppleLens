@@ -4,7 +4,7 @@ import Foundation
 
 @main
 struct AppleLensCLI {
-    private static let cliVersion = "1.2.0"
+    private static let cliVersion = "1.2.1"
 
     static func main() async {
         let args = Array(CommandLine.arguments.dropFirst())

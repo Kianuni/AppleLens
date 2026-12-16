@@ -460,7 +460,7 @@ final class AppViewModel {
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("AppleLens", forHTTPHeaderField: "User-Agent")
 
-        let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0"
+        let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.1"
 
         do {
             let (data, response) = try await session.data(for: request)
