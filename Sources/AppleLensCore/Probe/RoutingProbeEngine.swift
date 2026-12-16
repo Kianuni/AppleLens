@@ -624,6 +624,27 @@ public final class RoutingProbeEngine: Sendable {
         }
     }
 
+    /// Returns true only for transient socket reuse drops (EOF / ECONNRESET / EPIPE),
+    /// never for timeouts, DNS failures, or TLS certificate errors.
+    public static func isTransientConnectionReset(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain {
+            if nsError.code == URLError.networkConnectionLost.rawValue {
+                return true
+            }
+            if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? Error {
+                return isTransientConnectionReset(underlying)
+            }
+            return false
+        }
+        if nsError.domain == NSPOSIXErrorDomain {
+            return nsError.code == Int(ECONNRESET)
+                || nsError.code == Int(EPIPE)
+                || nsError.code == Int(ECONNABORTED)
+        }
+        return false
+    }
+
     private func fetchTraceLane(spec: LaneSpec, customProxy: CustomProxyConfig?) async -> ExitRegionLaneResult {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.timeoutIntervalForRequest = 6.0
@@ -639,40 +660,48 @@ public final class RoutingProbeEngine: Sendable {
             guard let url = URL(string: "\(rawURL)?_al=\(Int(Date().timeIntervalSince1970 * 1000))") else { continue }
             var req = URLRequest(url: url)
             req.cachePolicy = .reloadIgnoringLocalCacheData
-            let t0 = DispatchTime.now().uptimeNanoseconds
 
-            do {
-                let (data, response) = try await session.data(for: req)
-                guard let http = response as? HTTPURLResponse, (200..<400).contains(http.statusCode),
-                      let body = String(data: data, encoding: .utf8) else {
-                    continue
+            for attempt in 0..<2 {
+                let t0 = DispatchTime.now().uptimeNanoseconds
+                do {
+                    let (data, response) = try await session.data(for: req)
+                    guard let http = response as? HTTPURLResponse, (200..<400).contains(http.statusCode),
+                          let body = String(data: data, encoding: .utf8) else {
+                        break
+                    }
+                    let elapsedMs = Int((DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000)
+                    let parsed = Self.parseCloudflareTrace(body)
+                    let loc = (parsed["loc"] ?? "").uppercased()
+                    let colo = (parsed["colo"] ?? "").uppercased()
+                    let ip = parsed["ip"] ?? ""
+                    let host = parsed["h"] ?? (url.host ?? rawURL)
+                    if !loc.isEmpty || !ip.isEmpty {
+                        let (levelZh, msgZh, _) = spec.evaluate(loc, .zhHans)
+                        let (_, _, msgEn) = spec.evaluate(loc, .en)
+                        return ExitRegionLaneResult(
+                            id: spec.id,
+                            titleZh: spec.titleZh,
+                            titleEn: spec.titleEn,
+                            reachable: true,
+                            latencyMs: elapsedMs,
+                            countryCode: loc,
+                            coloCode: colo,
+                            ipAddress: ip,
+                            probedHost: host,
+                            verdictLevel: levelZh,
+                            verdictZh: msgZh,
+                            verdictEn: msgEn
+                        )
+                    }
+                    break
+                } catch {
+                    let elapsedMs = Int((DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000)
+                    if attempt == 0 && Self.isTransientConnectionReset(error) && elapsedMs < 3_500 {
+                        try? await Task.sleep(nanoseconds: 250_000_000)
+                        continue
+                    }
+                    break
                 }
-                let elapsedMs = Int((DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000)
-                let parsed = Self.parseCloudflareTrace(body)
-                let loc = (parsed["loc"] ?? "").uppercased()
-                let colo = (parsed["colo"] ?? "").uppercased()
-                let ip = parsed["ip"] ?? ""
-                let host = parsed["h"] ?? (url.host ?? rawURL)
-                if !loc.isEmpty || !ip.isEmpty {
-                    let (levelZh, msgZh, _) = spec.evaluate(loc, .zhHans)
-                    let (_, _, msgEn) = spec.evaluate(loc, .en)
-                    return ExitRegionLaneResult(
-                        id: spec.id,
-                        titleZh: spec.titleZh,
-                        titleEn: spec.titleEn,
-                        reachable: true,
-                        latencyMs: elapsedMs,
-                        countryCode: loc,
-                        coloCode: colo,
-                        ipAddress: ip,
-                        probedHost: host,
-                        verdictLevel: levelZh,
-                        verdictZh: msgZh,
-                        verdictEn: msgEn
-                    )
-                }
-            } catch {
-                continue
             }
         }
 

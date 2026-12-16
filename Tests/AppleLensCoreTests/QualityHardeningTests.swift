@@ -460,4 +460,22 @@ final class QualityHardeningTests: XCTestCase {
         XCTAssertFalse(report.pccTCPFallbackHealthy)
         XCTAssertFalse(report.isQUICUsingTCPFallback)
     }
+
+    func testRoutingProbeTransientConnectionResetClassification() {
+        XCTAssertTrue(RoutingProbeEngine.isTransientConnectionReset(URLError(.networkConnectionLost)))
+        XCTAssertTrue(RoutingProbeEngine.isTransientConnectionReset(NSError(domain: NSPOSIXErrorDomain, code: Int(ECONNRESET))))
+        XCTAssertTrue(RoutingProbeEngine.isTransientConnectionReset(NSError(domain: NSPOSIXErrorDomain, code: Int(EPIPE))))
+
+        let wrappedReset = NSError(
+            domain: NSURLErrorDomain,
+            code: URLError.unknown.rawValue,
+            userInfo: [NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(ECONNRESET))]
+        )
+        XCTAssertTrue(RoutingProbeEngine.isTransientConnectionReset(wrappedReset))
+
+        XCTAssertFalse(RoutingProbeEngine.isTransientConnectionReset(URLError(.timedOut)))
+        XCTAssertFalse(RoutingProbeEngine.isTransientConnectionReset(URLError(.cannotFindHost)))
+        XCTAssertFalse(RoutingProbeEngine.isTransientConnectionReset(URLError(.serverCertificateUntrusted)))
+        XCTAssertFalse(RoutingProbeEngine.isTransientConnectionReset(URLError(.secureConnectionFailed)))
+    }
 }

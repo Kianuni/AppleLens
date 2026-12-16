@@ -248,6 +248,7 @@ public enum DiagnosticTranslator {
     private static let pccRuleSnippet = """
     # AppleFlow PCC Core Rules (place BEFORE Apple_All / GEOSITE,apple)
     DOMAIN,gspe1-ssl.ls.apple.com,US_PROXY
+    DOMAIN,api-siri-prod.apple.com,US_PROXY
     DOMAIN-SUFFIX,issuer.apple.com,US_PROXY
     DOMAIN-SUFFIX,ropes.apple.com,US_PROXY
     DOMAIN,mask-api.icloud.com,US_PROXY
@@ -259,6 +260,7 @@ public enum DiagnosticTranslator {
     DOMAIN-SUFFIX,apple-relay.cloudflare.com,US_PROXY
     DOMAIN-SUFFIX,apple-relay.fastly-edge.com,US_PROXY
     DOMAIN-SUFFIX,apple-relay.akamaized.net,US_PROXY
+    DOMAIN-SUFFIX,cp4.cloudflare.com,US_PROXY
     """
 
     private static let siriDirectSnippet = """

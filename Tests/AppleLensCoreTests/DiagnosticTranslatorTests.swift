@@ -40,6 +40,7 @@ final class DiagnosticTranslatorTests: XCTestCase {
         XCTAssertEqual(finding?.actionURL, DiagnosticTranslator.appleFlowURL)
         XCTAssertNotNil(finding?.copyableSnippet)
         XCTAssertTrue(finding?.copyableSnippet?.contains("issuer.apple.com") == true)
+        XCTAssertTrue(finding?.copyableSnippet?.contains("api-siri-prod.apple.com") == true)
         XCTAssertFalse(finding?.title(lang: .zhHans).isEmpty ?? true)
         XCTAssertFalse(finding?.title(lang: .en).isEmpty ?? true)
     }
